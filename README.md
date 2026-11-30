@@ -127,20 +127,32 @@ ejemplo en el catálogo.
 
 - **GitHub → GitLab:** `.github/workflows/mirror-gitlab.yml` se ejecuta en
   cada `push` y empuja con `git push -o ci.skip` para no disparar el CI de
-  GitLab y evitar bucles. Necesita el secreto `GITLAB_TOKEN`.
-- **GitLab → GitHub:** `.gitlab-ci.yml` empuja con el token de GitHub. Las
-  acciones de GitHub no se vuelven a disparar cuando se usa un token de
-  GitHub Actions, pero en este caso se usa un PAT; el bucle se corta porque
-  los commits ya existen en ambos extremos y el push no produce cambios.
+  GitLab y evitar bucles. Usa una *deploy key* de GitLab con permiso de
+  escritura.
+- **GitLab → GitHub:** `.gitlab-ci.yml` empuja con una *deploy key* de GitHub
+  con permiso de escritura. El bucle se corta porque, tras la primera pasada,
+  los commits ya existen en ambos extremos y no hay cambios de referencias.
 
-Para configurarlo en tu propia cuenta:
+Las *deploy keys* no caducan, a diferencia de los tokens de acceso. Para
+configurarlo en tu propia cuenta:
 
 ```bash
-# En GitHub: secret de Actions con un PAT de GitLab con permiso write_repository
-gh secret set GITLAB_TOKEN --repo BENDER35/buscador-ordenadores
+ssh-keygen -t ed25519 -N '' -f mirror-gitlab
+ssh-keygen -t ed25519 -N '' -f mirror-github
 
-# En GitLab: variable CI enmascarada con un PAT de GitHub con permiso repo
-glab variable set GITHUB_TOKEN --repo BENDER_5000/buscador-ordenadores --masked
+# GitLab: añadir la clave pública como deploy key con can_push=true
+glab api -X POST 'projects/ID/deploy_keys' \
+  -F 'title=mirror-from-github' -F "key=$(cat mirror-gitlab.pub)" -F 'can_push=true'
+
+# GitHub Actions: guardar la privada en base64
+gh secret set GITLAB_SSH_KEY_B64 --body "$(base64 -w0 mirror-gitlab)"
+
+# GitHub: añadir la clave pública como deploy key con acceso de escritura
+gh api repos/OWNER/REPO/keys -f title=mirror-from-gitlab \
+  -f key="$(cat mirror-github.pub)" -f read_only=false
+
+# GitLab CI: guardar la privada en base64 como variable enmascarada
+glab variable set GITHUB_SSH_KEY_B64 "$(base64 -w0 mirror-github)" --masked
 ```
 
 También existe `scripts/comprobar-espejo.sh` para verificar que ambos

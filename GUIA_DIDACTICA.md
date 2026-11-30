@@ -211,8 +211,10 @@ Para forzar una copia manual:
 gh workflow run mirror-gitlab.yml --repo BENDER35/buscador-ordenadores
 ```
 
-El secreto `GITLAB_TOKEN` (GitHub) y la variable `GITHUB_TOKEN` (GitLab) son
-los que permiten escribir en el otro servicio. Nunca los pongas en el código.
+El secreto `GITLAB_SSH_KEY_B64` (GitHub Actions) y la variable
+`GITHUB_SSH_KEY_B64` (GitLab CI) guardan las claves privadas que permiten
+escribir en el otro servicio. Nunca las pongas en el código; las claves
+públicas se registran como *deploy keys* con permiso de escritura.
 
 ---
 

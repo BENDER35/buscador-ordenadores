@@ -123,16 +123,32 @@ and .NET read the same file, so a new store is available in both versions.
 
 - **GitHub → GitLab:** `.github/workflows/mirror-gitlab.yml` runs on every
   `push` and uses `git push -o ci.skip` so the GitLab pipeline is not
-  triggered, preventing loops. It needs the `GITLAB_TOKEN` secret.
-- **GitLab → GitHub:** `.gitlab-ci.yml` pushes using a GitHub PAT. The loop
-  stops naturally because the commits already exist on both sides after the
-  first mirroring pass, so no further ref update occurs.
+  triggered, preventing loops. It uses a GitLab deploy key with write
+  access.
+- **GitLab → GitHub:** `.gitlab-ci.yml` pushes using a GitHub deploy key
+  with write access. The loop stops naturally because after the first pass
+  the commits already exist on both sides, so no ref update occurs.
 
-To configure it on your own account:
+Deploy keys do not expire, unlike access tokens. To configure it on your own
+account:
 
 ```bash
-gh secret set GITLAB_TOKEN --repo BENDER35/buscador-ordenadores
-glab variable set GITHUB_TOKEN --repo BENDER_5000/buscador-ordenadores --masked
+ssh-keygen -t ed25519 -N '' -f mirror-gitlab
+ssh-keygen -t ed25519 -N '' -f mirror-github
+
+# GitLab: add the public key as a deploy key with can_push=true
+glab api -X POST 'projects/ID/deploy_keys' \
+  -F 'title=mirror-from-github' -F "key=$(cat mirror-gitlab.pub)" -F 'can_push=true'
+
+# GitHub Actions: store the private key in base64
+gh secret set GITLAB_SSH_KEY_B64 --body "$(base64 -w0 mirror-gitlab)"
+
+# GitHub: add the public key as a deploy key with write access
+gh api repos/OWNER/REPO/keys -f title=mirror-from-gitlab \
+  -f key="$(cat mirror-github.pub)" -f read_only=false
+
+# GitLab CI: store the private key in base64 as a masked variable
+glab variable set GITHUB_SSH_KEY_B64 "$(base64 -w0 mirror-github)" --masked
 ```
 
 `scripts/comprobar-espejo.sh` checks that both repositories point to the same

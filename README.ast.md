@@ -125,16 +125,32 @@ dambes versiones.
 
 - **GitHub → GitLab:** `.github/workflows/mirror-gitlab.yml` execútase en
   cada `push` y empuxa con `git push -o ci.skip` pa nun disparar el CI de
-  GitLab y evitar bucles. Precisa'l secretu `GITLAB_TOKEN`.
-- **GitLab → GitHub:** `.gitlab-ci.yml` empuxa col token de GitHub. El bucle
-  córtase porque, dempués de la primer pasada, los commits yá tan en dambos
-  llados y nun hai camudances de refs.
+  GitLab y evitar bucles. Usa una *deploy key* de GitLab con permisu
+  d'escritura.
+- **GitLab → GitHub:** `.gitlab-ci.yml` empuxa con una *deploy key* de
+  GitHub con permisu d'escritura. El bucle córtase porque, dempués de la
+  primer pasada, los commits yá tan en dambos llados.
 
-Pa configuralo na tu cuenta:
+Les *deploy keys* nun caduquen, a diferencia de los tokens. Pa configuralo
+na tu cuenta:
 
 ```bash
-gh secret set GITLAB_TOKEN --repo BENDER35/buscador-ordenadores
-glab variable set GITHUB_TOKEN --repo BENDER_5000/buscador-ordenadores --masked
+ssh-keygen -t ed25519 -N '' -f mirror-gitlab
+ssh-keygen -t ed25519 -N '' -f mirror-github
+
+# GitLab: amiesta la clave pública como deploy key con can_push=true
+glab api -X POST 'projects/ID/deploy_keys' \
+  -F 'title=mirror-from-github' -F "key=$(cat mirror-gitlab.pub)" -F 'can_push=true'
+
+# GitHub Actions: guarda la privada en base64
+gh secret set GITLAB_SSH_KEY_B64 --body "$(base64 -w0 mirror-gitlab)"
+
+# GitHub: amiesta la clave pública como deploy key con accesu d'escritura
+gh api repos/OWNER/REPO/keys -f title=mirror-from-gitlab \
+  -f key="$(cat mirror-github.pub)" -f read_only=false
+
+# GitLab CI: guarda la privada en base64 como variable enmascarada
+glab variable set GITHUB_SSH_KEY_B64 "$(base64 -w0 mirror-github)" --masked
 ```
 
 `scripts/comprobar-espejo.sh` comprueba que dambos repositorios apunten al
