@@ -1,1 +1,0 @@
-Commit de prueba creado en GitLab para verificar el espejo inverso GitLab -> GitHub.\n
