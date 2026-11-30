@@ -1,0 +1,35 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python (stdlib)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Pruebas unitarias
+        run: python3 -m unittest discover -s python/tests -v
+      - name: Comprobación rápida del modo demo
+        run: python3 python/buscar_ordenadores.py --demo -q "portátil" --formato json --max-resultados 1
+
+  dotnet:
+    name: .NET 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Compilar
+        run: dotnet build dotnet/BuscadorOrdenadores/BuscadorOrdenadores.csproj -c Release --nologo
+      - name: Comprobación rápida del modo demo
+        run: dotnet dotnet/BuscadorOrdenadores/bin/Release/net10.0/BuscadorOrdenadores.dll --demo -q "portátil" --formato json --max-resultados 1

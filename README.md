@@ -1,0 +1,162 @@
+# Buscador de ordenadores
+
+[![Mirror a GitLab](https://github.com/BENDER35/buscador-ordenadores/actions/workflows/mirror-gitlab.yml/badge.svg)](https://github.com/BENDER35/buscador-ordenadores/actions/workflows/mirror-gitlab.yml)
+[![Pruebas](https://github.com/BENDER35/buscador-ordenadores/actions/workflows/tests.yml/badge.svg)](https://github.com/BENDER35/buscador-ordenadores/actions/workflows/tests.yml)
+
+Herramienta de línea de comandos que reúne en una sola lista los ordenadores
+anunciados por tiendas, supermercados e hipermercados. Tiene **dos
+implementaciones equivalentes**:
+
+- `python/buscar_ordenadores.py` — Python 3, sin dependencias externas.
+- `dotnet/BuscadorOrdenadores/` — C# / .NET 10 para Windows (y cualquier
+  plataforma compatible con .NET).
+
+Incluye un modo `--demo` con catálogo local para probar sin conexión y un modo
+real que consulta las tiendas definidas en `python/providers.json`.
+
+> **Aviso importante:** los patrones de `providers.json` son ejemplos
+> configurables. Cada minorista cambia su HTML y puede bloquear consultas
+> automatizadas. Consulta sus condiciones de uso, respeta `robots.txt` y
+> actualiza los patrones o usa sus APIs oficiales antes de explotar el
+> programa de forma intensiva.
+
+## Características
+
+- Búsqueda en varias tiendas a la vez (España y Estados Unidos de ejemplo).
+- Filtros por precio mínimo/máximo y selección de tiendas por `id`.
+- Ordenación por precio, tienda o título y eliminación de duplicados.
+- Salida en tabla legible, CSV o JSON.
+- Errores por tienda aislados: si una falla, las demás siguen funcionando.
+- Mismo archivo `providers.json` compartido por ambas implementaciones.
+- Pruebas unitarias con la biblioteca estándar de Python.
+- Espejo automático bidireccional GitHub ⇄ GitLab.
+
+## Estructura
+
+```
+├── python/
+│   ├── buscar_ordenadores.py          # CLI en Python
+│   ├── providers.json                 # tiendas y patrones de extracción
+│   └── tests/test_buscar_ordenadores.py
+├── dotnet/BuscadorOrdenadores/        # CLI en C# (.NET 10)
+├── .github/workflows/                 # pruebas + espejo GitHub → GitLab
+├── .gitlab-ci.yml                     # espejo GitLab → GitHub
+├── scripts/build-release.sh           # genera el ZIP de la release
+├── README.md / README.en.md / README.ast.md
+└── GUIA_DIDACTICA*.md
+```
+
+## Inicio rápido
+
+### Python
+
+```bash
+python3 python/buscar_ordenadores.py --demo -q "portátil"
+python3 python/buscar_ordenadores.py --demo -q "ordenador" --max-precio 700 \
+        --formato csv -o resultados.csv
+python3 python/buscar_ordenadores.py --listar-tiendas
+python3 -m unittest discover -s python/tests -v
+```
+
+Sin `--demo` se consultan las URLs reales de `providers.json`:
+
+```bash
+python3 python/buscar_ordenadores.py -q "ordenador portátil" \
+        --tiendas mediamarkt,carrefour --timeout 15 -v
+```
+
+### .NET (Windows)
+
+```powershell
+cd dotnet\BuscadorOrdenadores
+dotnet build -c Release
+dotnet run -c Release -- --demo -q "portátil" --formato json
+```
+
+También puedes ejecutar el DLL compilado desde la raíz del repositorio:
+
+```powershell
+dotnet dotnet\BuscadorOrdenadores\bin\Release\net10.0\BuscadorOrdenadores.dll `
+       --demo -q "portátil" --max-precio 700
+```
+
+El ejecutable busca `providers.json` en el directorio de trabajo, en el
+directorio del binario o en `python/` (subiendo por los directorios padre).
+También se puede indicar con `--config RUTA` o con la variable de entorno
+`BUSCADOR_CONFIG`.
+
+## Opciones
+
+| Opción | Descripción |
+| --- | --- |
+| `-q, --query TEXTO` | Texto a buscar (por defecto `ordenador portátil`). |
+| `--demo` | Usa el catálogo local, sin acceso a red. |
+| `--tiendas IDS` | Ids separados por comas; por defecto, todas. |
+| `--min-precio`, `--max-precio` | Filtro de precio. |
+| `--orden precio\|tienda\|titulo` | Criterio de ordenación. |
+| `--formato tabla\|json\|csv` | Formato de salida. |
+| `-o, --salida ARCHIVO` | Escribe en un archivo en vez de la consola. |
+| `--timeout SEGUNDOS` | Segundos por petición (por defecto 10). |
+| `--max-resultados N` | Limita el número de resultados. |
+| `--config RUTA` | Ruta alternativa a `providers.json`. |
+| `--listar-tiendas` | Lista los ids configurados. |
+| `-v, --verbose` | Muestra los errores de cada tienda. |
+
+## Añadir una tienda
+
+Edita `python/providers.json` y añade una entrada:
+
+```json
+{
+  "id": "mitienda",
+  "nombre": "Mi tienda",
+  "pais": "España",
+  "moneda": "EUR",
+  "idioma": "es-ES,es;q=0.9",
+  "url": "https://www.mitienda.es/buscar?q={query}",
+  "patron_item": "<a[^>]+href=\"(?P<url>[^\"]+)\"[^>]*>(?P<titulo>[^<>]{6,140})</a>[\\s\\S]{0,2000}?(?:precio)[\\s\\S]{0,100}?(?P<precio>[0-9][0-9.,\\s]*\\d)"
+}
+```
+
+El patrón debe tener los grupos con nombre `titulo`, `precio` y `url`. El
+mismo archivo lo leen Python y .NET, así que la tienda nueva aparece en las
+dos versiones. En el modo `--demo` también se muestra si tiene productos de
+ejemplo en el catálogo.
+
+## Espejo GitHub ⇄ GitLab
+
+- **GitHub → GitLab:** `.github/workflows/mirror-gitlab.yml` se ejecuta en
+  cada `push` y empuja con `git push -o ci.skip` para no disparar el CI de
+  GitLab y evitar bucles. Necesita el secreto `GITLAB_TOKEN`.
+- **GitLab → GitHub:** `.gitlab-ci.yml` empuja con el token de GitHub. Las
+  acciones de GitHub no se vuelven a disparar cuando se usa un token de
+  GitHub Actions, pero en este caso se usa un PAT; el bucle se corta porque
+  los commits ya existen en ambos extremos y el push no produce cambios.
+
+Para configurarlo en tu propia cuenta:
+
+```bash
+# En GitHub: secret de Actions con un PAT de GitLab con permiso write_repository
+gh secret set GITLAB_TOKEN --repo BENDER35/buscador-ordenadores
+
+# En GitLab: variable CI enmascarada con un PAT de GitHub con permiso repo
+glab variable set GITHUB_TOKEN --repo BENDER_5000/buscador-ordenadores --masked
+```
+
+También existe `scripts/comprobar-espejo.sh` para verificar que ambos
+repositorios apuntan al mismo `HEAD`.
+
+## Release
+
+El ZIP de la versión se genera con:
+
+```bash
+./scripts/build-release.sh
+```
+
+Incluye el código fuente, las guías en tres idiomas, `providers.json` y el
+proyecto .NET compilado. Se publica en la pestaña *Releases* de GitHub.
+
+## Licencia
+
+MIT. Consulta [`LICENSE`](LICENSE).

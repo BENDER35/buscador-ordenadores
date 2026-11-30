@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>BuscadorOrdenadores</AssemblyName>
+    <RootNamespace>BuscadorOrdenadores</RootNamespace>
+    <Version>1.0.0</Version>
+    <Description>Buscador de ordenadores en tiendas, supermercados e hipermercados</Description>
+  </PropertyGroup>
+
+</Project>

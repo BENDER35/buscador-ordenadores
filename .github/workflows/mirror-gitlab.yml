@@ -1,0 +1,41 @@
+name: Mirror a GitLab
+
+# Copia GitHub -> GitLab en cada push. La opción `ci.skip` evita que el
+# pipeline de GitLab se dispare y genere un bucle de espejado infinito.
+on:
+  push:
+    branches: ["**"]
+    tags: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-gitlab
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    name: Empujar a GitLab
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Empujar ramas y etiquetas
+        env:
+          GL_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          GL_REPO: ${{ vars.GITLAB_REPO || 'BENDER_5000/buscador-ordenadores' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GL_TOKEN}" ]; then
+            echo "Falta el secreto GITLAB_TOKEN en el repositorio de GitHub" >&2
+            exit 1
+          fi
+          git remote add gitlab "https://oauth2:${GL_TOKEN}@gitlab.com/${GL_REPO}.git"
+          git push gitlab --all -o ci.skip
+          git push gitlab --tags -o ci.skip
+          echo "Espejo GitHub -> GitLab completado (${GITHUB_SHA})"

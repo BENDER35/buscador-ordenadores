@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# .NET
+bin/
+obj/
+*.user
+
+# Build / release
+release/
+*.zip
+*.nupkg
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

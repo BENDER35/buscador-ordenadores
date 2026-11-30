@@ -1,0 +1,68 @@
+{
+  "nota": "Patrones de ejemplo. Los minoristas cambian su HTML con frecuencia: actualiza 'url' y 'patron_item' según convenga. El modo --demo no usa estas plantillas.",
+  "tiendas": [
+    {
+      "id": "mediamarkt",
+      "nombre": "MediaMarkt",
+      "pais": "España",
+      "moneda": "EUR",
+      "idioma": "es-ES,es;q=0.9",
+      "url": "https://www.mediamarkt.es/es/search.html?query={query}",
+      "patron_item": "<a[^>]+href=\"(?P<url>[^\"]+)\"[^>]*>(?P<titulo>[^<>]{6,140})</a>[\\s\\S]{0,2000}?(?:price|precio)[\\s\\S]{0,100}?(?P<precio>[0-9][0-9.,\\s]*\\d)"
+    },
+    {
+      "id": "carrefour",
+      "nombre": "Carrefour",
+      "pais": "España",
+      "moneda": "EUR",
+      "idioma": "es-ES,es;q=0.9",
+      "url": "https://www.carrefour.es/supermercado/?q={query}",
+      "patron_item": "<a[^>]+href=\"(?P<url>[^\"]+)\"[^>]*>(?P<titulo>[^<>]{6,140})</a>[\\s\\S]{0,2000}?(?:price|precio)[\\s\\S]{0,100}?(?P<precio>[0-9][0-9.,\\s]*\\d)"
+    },
+    {
+      "id": "pccomponentes",
+      "nombre": "PcComponentes",
+      "pais": "España",
+      "moneda": "EUR",
+      "idioma": "es-ES,es;q=0.9",
+      "url": "https://www.pccomponentes.com/buscar/?query={query}",
+      "patron_item": "<a[^>]+href=\"(?P<url>[^\"]+)\"[^>]*>(?P<titulo>[^<>]{6,140})</a>[\\s\\S]{0,2000}?(?:price|precio)[\\s\\S]{0,100}?(?P<precio>[0-9][0-9.,\\s]*\\d)"
+    },
+    {
+      "id": "elcorteingles",
+      "nombre": "El Corte Inglés",
+      "pais": "España",
+      "moneda": "EUR",
+      "idioma": "es-ES,es;q=0.9",
+      "url": "https://www.elcorteingles.es/search/?q={query}",
+      "patron_item": "<a[^>]+href=\"(?P<url>[^\"]+)\"[^>]*>(?P<titulo>[^<>]{6,140})</a>[\\s\\S]{0,2000}?(?:price|precio)[\\s\\S]{0,100}?(?P<precio>[0-9][0-9.,\\s]*\\d)"
+    },
+    {
+      "id": "amazon",
+      "nombre": "Amazon.es",
+      "pais": "España",
+      "moneda": "EUR",
+      "idioma": "es-ES,es;q=0.9",
+      "url": "https://www.amazon.es/s?k={query}",
+      "patron_item": "<a[^>]+href=\"(?P<url>[^\"]+)\"[^>]*>(?P<titulo>[^<>]{6,140})</a>[\\s\\S]{0,2000}?(?:a-price|a-offscreen)[\\s\\S]{0,100}?(?P<precio>[0-9][0-9.,\\s]*\\d)"
+    },
+    {
+      "id": "walmart",
+      "nombre": "Walmart",
+      "pais": "Estados Unidos",
+      "moneda": "USD",
+      "idioma": "en-US,en;q=0.9",
+      "url": "https://www.walmart.com/search?q={query}",
+      "patron_item": "<a[^>]+href=\"(?P<url>[^\"]+)\"[^>]*>(?P<titulo>[^<>]{6,140})</a>[\\s\\S]{0,2000}?(?:price|Price)[\\s\\S]{0,100}?(?P<precio>[0-9][0-9.,\\s]*\\d)"
+    },
+    {
+      "id": "bestbuy",
+      "nombre": "Best Buy",
+      "pais": "Estados Unidos",
+      "moneda": "USD",
+      "idioma": "en-US,en;q=0.9",
+      "url": "https://www.bestbuy.com/site/searchpage.jsp?st={query}",
+      "patron_item": "<a[^>]+href=\"(?P<url>[^\"]+)\"[^>]*>(?P<titulo>[^<>]{6,140})</a>[\\s\\S]{0,2000}?(?:price|Price)[\\s\\S]{0,100}?(?P<precio>[0-9][0-9.,\\s]*\\d)"
+    }
+  ]
+}
